@@ -125,3 +125,9 @@ export const GROUPS = [
   ['weekly', 'Weekly'],
   ['monthly', 'Monthly'],
 ];
+
+/** Menu and overview label: drops a leading "Daily", "Weekly" or "Monthly", since the group already says it. */
+export const shortTitle = (t) => {
+  const r = t.replace(/^(daily|weekly|monthly)\s+/i, '');
+  return r.charAt(0).toUpperCase() + r.slice(1);
+};

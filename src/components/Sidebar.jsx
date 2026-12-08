@@ -1,4 +1,4 @@
-import { GROUPS, checklistStats, forGroup, statusLabel } from '../logic';
+import { GROUPS, checklistStats, forGroup, shortTitle, statusLabel } from '../logic';
 import { useStore } from '../store';
 
 const FOOD = [
@@ -37,7 +37,7 @@ export default function Sidebar({ view, clId, group, go, open, close }) {
                 const on = view === 'cl' && clId === f.id && group === g;
                 return (
                   <button key={f.id} className={`ck-nav ${on ? 'on' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => go('cl', { clId: f.id, group: g })}>
-                    <span>{f.title}</span>
+                    <span>{shortTitle(f.title)}</span>
                     <i className={`ck-dot ${cls}`} title={lab} aria-label={lab} />
                   </button>
                 );

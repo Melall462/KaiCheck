@@ -1,4 +1,4 @@
-import { GROUPS, checklistStats, daySummary, forGroup, statusLabel } from '../logic';
+import { GROUPS, checklistStats, daySummary, forGroup, shortTitle, statusLabel } from '../logic';
 import { useStore } from '../store';
 
 const REGISTERS = ['Sunscreen register', 'Nappy change and toileting', 'Sleep chart', 'Infant / toddler bottle and meal chart'];
@@ -50,7 +50,7 @@ export default function Today({ go }) {
                   return (
                     <li key={f.id}>
                       <button className="lnk" onClick={() => go('cl', { clId: f.id, group: g })}>
-                        <b>{f.title}</b>
+                        <b>{shortTitle(f.title)}</b>
                         <small>{st.done} of {st.due}</small>
                       </button>
                       <span className={`ck-pill ${c2}`}>{l2}</span>
