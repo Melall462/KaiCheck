@@ -9,7 +9,7 @@ export const SLOTS = [
 
 export const ROOMS = ['Tūī', 'Pīwakawaka', 'Kererū'];
 
-export const ROLES = { teacher: 'Teacher', cook: 'Cook', manager: 'Centre manager' };
+export const ROLES = { teacher: 'Teacher', cook: 'Cook', manager: 'Centre manager', owner: 'Owner' };
 
 export const SEV_LABEL = { '': 'None', int: 'Intolerance', ana: 'Anaphylaxis' };
 
@@ -26,6 +26,10 @@ export const addDays = (k, n) => {
 };
 export const fmtDate = (k, opts) => parseKey(k).toLocaleDateString('en-NZ', opts);
 export const TODAY_KEY = dateKey();
+/** Monday of the week containing a date key. */
+export const mondayOf = (k) => addDays(k, -((parseKey(k).getDay() + 6) % 7));
+export const monthStart = (k) => `${k.slice(0, 8)}01`;
+export const daysInMonth = (k) => new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)), 0).getDate();
 export const fmtTime = (iso) =>
   new Date(iso).toLocaleTimeString('en-NZ', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s/g, ' ');
 

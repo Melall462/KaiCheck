@@ -7,29 +7,18 @@ React + Vite on the front end, Supabase (Postgres, auth, row-level security) beh
 
 ## First-time setup
 
-1. **Create the database tables.** In the Supabase dashboard open SQL Editor, paste the whole of
-   `supabase/migrations/20261122000000_init.sql` and run it once.
-2. **Add your keys.** Copy `.env.example` to `.env.local`. In Supabase open Project Settings, then API Keys,
-   and paste the publishable key into `VITE_SUPABASE_PUBLISHABLE_KEY`. Never use a secret or service_role key here.
-3. **Run it.**
-   ```
-   npm install
-   npm run dev
-   ```
-4. Create an account, choose "Set up a centre" and you become the centre manager. As manager, the page footer
-   shows a join code for staff and a button to add sample children and dishes.
+1. **Create the database.** In the Supabase SQL Editor run the files in `supabase/migrations/` in order. (The live project already has them.)
+2. **Add your keys.** Copy `.env.example` to `.env.local` and paste the publishable key into `VITE_SUPABASE_PUBLISHABLE_KEY`. Never use a secret or service_role key here. On Vercel, add the same two variables and redeploy.
+3. **Run it.** `npm install` then `npm run dev`.
+4. Create an account and choose "Set up as owner". Your 7 checklists are created for you.
 
-If email confirmation is on in Supabase (Authentication, Sign In / Providers), new accounts must click the link
-in their email before signing in.
+## Who can do what
 
-## Roles
+- **Owner**: sees every centre in the business, the owner dashboard and monthly record, and is the only one who can edit checklists. A second owner joins with the owner code shown in the page footer.
+- **Manager**: ticks, signs off the weekly hazard checklist, manages children, sees the monthly record.
+- **Cook**: ticks, plus edits dishes. **Teacher**: ticks and logs meals. Staff join with a centre's join code as teachers.
 
-- **Teacher** (default for people who join with a code): log food, tick "safe option given".
-- **Cook**: everything a teacher does, plus add and edit dishes.
-- **Manager**: everything, plus add and edit children and their allergies, change the join code.
-
-Rules are enforced in the database (row-level security), not just hidden in the interface. A manager can promote
-a teacher by changing `role` in the `profiles` table until a staff screen exists.
+Rules are enforced in the database (row-level security), not only hidden in the screens.
 
 ## Structure
 
@@ -43,7 +32,7 @@ a teacher by changing `role` in the `profiles` table until a staff screen exists
 
 ## Data model
 
-`centres`, `profiles` (role), `children` (allergies as JSON), `dishes` (allergen list, `checked` flag),
+`organisations` and `organisation_owners` (owners), `centres`, `memberships` (staff role per centre), `profiles`, `checklists` > `checklist_sections` > `checklist_items`, `checklist_completions` (one row per tick, never edited), `checklist_signoffs`, `children` (allergies as JSON), `dishes` (allergen list, `checked` flag),
 `food_log` (date, meal, dish, who logged it), `food_log_confirmations` (which child got a safe option).
 Every row carries `centre_id`, so one centre can never see another's data.
 

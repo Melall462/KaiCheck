@@ -11,7 +11,7 @@ function Brand() {
       </svg>
       <div>
         <b>KaiCheck</b>
-        <span>Food and allergy log for early learning centres</span>
+        <span>Daily checks for early learning centres</span>
       </div>
     </div>
   );
@@ -119,6 +119,7 @@ export function Onboarding() {
   const { actions } = useStore();
   const [mode, setMode] = useState('new');
   const [name, setName] = useState('');
+  const [org, setOrg] = useState('');
   const [centre, setCentre] = useState('');
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
@@ -129,7 +130,8 @@ export function Onboarding() {
     setErr('');
     setBusy(true);
     try {
-      if (mode === 'new') await actions.auth.createCentre(centre, name);
+      if (mode === 'new') await actions.auth.createOrganisation(org.trim() || centre.trim(), centre.trim(), name);
+      else if (mode === 'owner') await actions.auth.joinOrganisation(code, name);
       else await actions.auth.joinCentre(code, name);
     } catch (ex) {
       setErr(ex.message || 'Something went wrong.');
@@ -141,8 +143,9 @@ export function Onboarding() {
     <Screen>
       <h2>Welcome</h2>
       <div className="tabs" role="group" aria-label="Set up or join">
-        <button type="button" aria-pressed={mode === 'new'} onClick={() => setMode('new')}>Set up a centre</button>
-        <button type="button" aria-pressed={mode === 'join'} onClick={() => setMode('join')}>Join with a code</button>
+        <button type="button" aria-pressed={mode === 'new'} onClick={() => setMode('new')}>Set up as owner</button>
+        <button type="button" aria-pressed={mode === 'owner'} onClick={() => setMode('owner')}>Join as co-owner</button>
+        <button type="button" aria-pressed={mode === 'join'} onClick={() => setMode('join')}>Join as staff</button>
       </div>
       <form onSubmit={submit} className="authform">
         <div className="field">
@@ -150,22 +153,28 @@ export function Onboarding() {
           <input type="text" id="yourname" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         {mode === 'new' ? (
-          <div className="field">
-            <label htmlFor="centre">Centre name</label>
-            <input type="text" id="centre" value={centre} onChange={(e) => setCentre(e.target.value)} />
-            <span className="sub">You will be the centre manager and can invite staff with a join code.</span>
-          </div>
+          <>
+            <div className="field">
+              <label htmlFor="org">Business name (optional)</label>
+              <input type="text" id="org" value={org} onChange={(e) => setOrg(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="centre">First centre name</label>
+              <input type="text" id="centre" value={centre} onChange={(e) => setCentre(e.target.value)} />
+              <span className="sub">You will be an owner. Your checklists are set up for you, and you can add more centres later.</span>
+            </div>
+          </>
         ) : (
           <div className="field">
-            <label htmlFor="code">Join code</label>
+            <label htmlFor="code">{mode === 'owner' ? 'Owner code' : 'Join code'}</label>
             <input type="text" id="code" autoCapitalize="characters" value={code} onChange={(e) => setCode(e.target.value)} />
-            <span className="sub">Ask your centre manager. You will join as a teacher.</span>
+            <span className="sub">{mode === 'owner' ? 'Ask another owner. You will see every centre.' : 'Ask your centre manager. You will join as a teacher.'}</span>
           </div>
         )}
         <div className="err" role="alert">{err}</div>
         <div className="row">
           <button className="btn primary" type="submit" disabled={busy || !name.trim() || (mode === 'new' ? !centre.trim() : !code.trim())}>
-            {mode === 'new' ? 'Create centre' : 'Join centre'}
+            {mode === 'new' ? 'Create centre' : 'Join'}
           </button>
           <button className="btn" type="button" onClick={actions.auth.signOut}>Sign out</button>
         </div>
